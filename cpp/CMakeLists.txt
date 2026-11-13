@@ -126,6 +126,10 @@ else()
     set(MUSCRIPTOR_VULKAN_DEFAULT ${Vulkan_FOUND})
 endif()
 
+option(MUSCRIPTOR_CUDA "Build the ggml CUDA backend (Ruach Studio)" OFF)
+if(MUSCRIPTOR_CUDA)
+    set(GGML_CUDA ON CACHE BOOL "" FORCE)
+endif()
 option(MUSCRIPTOR_VULKAN "Build the ggml Vulkan backend" ${MUSCRIPTOR_VULKAN_DEFAULT})
 
 if(MUSCRIPTOR_VULKAN)
@@ -308,6 +312,11 @@ endif()
 
 if(MUSCRIPTOR_METAL)
     target_compile_definitions(muscriptor_ggml PRIVATE MUSCRIPTOR_HAS_METAL)
+endif()
+
+# Ruach Studio: the NVIDIA cards through ggml-cuda (off by default; the studio turns it on where nvcc builds it)
+if(MUSCRIPTOR_CUDA)
+    target_compile_definitions(muscriptor_ggml PRIVATE MUSCRIPTOR_HAS_CUDA)
 endif()
 
 if(MUSCRIPTOR_VULKAN)

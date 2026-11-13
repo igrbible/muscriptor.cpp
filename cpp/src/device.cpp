@@ -16,6 +16,10 @@
 #include <ggml-metal.h>
 #endif
 
+#if defined(MUSCRIPTOR_HAS_CUDA)
+#include <ggml-cuda.h>
+#endif
+
 #if defined(MUSCRIPTOR_HAS_VULKAN)
 #include <ggml-vulkan.h>
 
@@ -93,6 +97,17 @@ namespace
         // top of it.
         if (ggml_backend_reg_t reg = ggml_backend_metal_reg(); reg != nullptr && ggml_backend_reg_dev_count(reg) > 0) {
             registry.add(ggml_backend_reg_dev_get(reg, 0), "Metal");
+        }
+#endif
+
+#if defined(MUSCRIPTOR_HAS_CUDA)
+        // Ruach Studio: the NVIDIA cards through ggml-cuda, before Vulkan (the same cards would be listed twice otherwise: a build has one of the two).
+        // Enumerating them opens a CUDA context on each: the studio asks only when its lab has picked a free card (CUDA_VISIBLE_DEVICES set)
+        if (ggml_backend_reg_t reg = ggml_backend_cuda_reg(); reg != nullptr) {
+            const std::size_t count = ggml_backend_reg_dev_count(reg);
+            for (std::size_t i = 0; i < count; ++i) {
+                registry.add(ggml_backend_reg_dev_get(reg, i), "CUDA");
+            }
         }
 #endif
 
